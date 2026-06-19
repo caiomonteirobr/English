@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caio C1 Challenge</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #fffdf4, #f6edc7);
+      color: #171717;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #e7d48b;
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.12);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 34px; letter-spacing: -1px; }
+    .subtitle { margin: 6px 0 0; color: #6b5b18; font-weight: 700; }
+    .score {
+      background: #ffd84d;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    select {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: 1px solid #ddd;
+      background: #fafafa;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .progress {
+      height: 10px;
+      background: #eee;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: #171717;
+      transition: width .25s;
+    }
+    .card {
+      background: #fff8df;
+      border: 1px solid #e7d48b;
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+    .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .pill {
+      background: #fff;
+      border: 1px solid #e7d48b;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .sentence {
+      font-size: 32px;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+    .translation {
+      color: #555;
+      margin-top: 12px;
+      font-size: 16px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    button {
+      border: 0;
+      border-radius: 16px;
+      padding: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .option { background: #f1f1f1; }
+    .option.correct { background: #c8f7d3; }
+    .option.wrong { background: #ffd1d1; }
+    .feedback {
+      min-height: 68px;
+      background: #f7f7f7;
+      border-radius: 18px;
+      padding: 16px;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .primary { background: #171717; color: white; }
+    .secondary { background: #ffd84d; color: #171717; }
+    .small { color: #555; font-size: 14px; margin-top: 14px; }
+    .summary {
+      margin-top: 18px;
+      border-top: 1px solid #eee;
+      padding-top: 16px;
+      display: none;
+    }
+    .review {
+      display: grid;
+      gap: 8px;
+    }
+    .reviewItem {
+      border: 1px solid #eee;
+      background: #fafafa;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+    }
+    @media (max-width: 650px) {
+      .app { padding: 16px; border-radius: 20px; }
+      .header { flex-direction: column; }
+      .filters { grid-template-columns: 1fr; }
+      .options { grid-template-columns: 1fr; }
+      .sentence { font-size: 25px; }
+      button { width: 100%; }
+      .actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div>
+        <h1>Caio C1 Challenge</h1>
+        <p class="subtitle">Business English, prepositions, meetings, CRM e marketing.</p>
+      </div>
+      <div class="score">Score: <span id="score">0</span>/<span id="total">0</span></div>
+    </header>
+
+    <section class="filters">
+      <select id="level" onchange="restartGame()">
+        <option value="All">Todos os níveis</option>
+        <option value="A2">A2</option>
+        <option value="B1">B1</option>
+        <option value="B2">B2</option>
+        <option value="C1">C1</option>
+      </select>
+      <select id="category" onchange="restartGame()">
+        <option value="All">Todas as categorias</option>
+        <option value="Prepositions">Prepositions</option>
+        <option value="Business English">Business English</option>
+        <option value="Meetings">Meetings</option>
+        <option value="Marketing">Marketing</option>
+        <option value="Sales">Sales</option>
+      </select>
+    </section>
+
+    <div class="progress"><div class="bar" id="bar"></div></div>
+
+    <section class="card">
+      <div class="meta">
+        <span class="pill" id="pillLevel"></span>
+        <span class="pill" id="pillCategory"></span>
+        <span class="pill" id="counter"></span>
+      </div>
+      <div class="sentence" id="sentence"></div>
+      <div class="translation" id="translation"></div>
+    </section>
+
+    <section class="options" id="options"></section>
+
+    <section class="feedback" id="feedback">Escolha a opção correta.</section>
+
+    <section class="actions">
+      <button class="secondary" onclick="restartGame()">Reiniciar</button>
+      <button class="primary" onclick="nextQuestion()" id="nextBtn">Próxima</button>
+    </section>
+
+    <p class="small">Dica: publique este arquivo como <strong>index.html</strong> no GitHub Pages.</p>
+
+    <section class="summary" id="summary">
+      <h2>Resumo da rodada</h2>
+      <div class="review" id="review"></div>
+    </section>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      ["A2","Prepositions","I’m interested ___ learning English.","Estou interessado em aprender inglês.",["in","on","at","for"],"in","Use interested in + noun/verb-ing."],
+      ["A2","Prepositions","The meeting is ___ Monday.","A reunião é na segunda-feira.",["on","in","at","by"],"on","Use on for days of the week."],
+      ["A2","Prepositions","I usually wake up ___ 6 a.m.","Eu geralmente acordo às 6h.",["at","in","on","by"],"at","Use at for specific times."],
+      ["A2","Prepositions","I live ___ Brazil.","Eu moro no Brasil.",["in","on","at","to"],"in","Use in for countries, cities and regions."],
+      ["B1","Prepositions","He depends ___ his team.","Ele depende da equipe dele.",["on","in","of","for"],"on","Depend is usually followed by on."],
+      ["B1","Prepositions","This book belongs ___ me.","Este livro pertence a mim.",["to","for","with","of"],"to","Use belong to."],
+      ["B1","Business English","Could you send the report ___ Friday?","Você poderia enviar o relatório até sexta-feira?",["by","until","on","at"],"by","By means no later than a deadline."],
+      ["B1","Business English","Let’s follow ___ after the meeting.","Vamos dar continuidade depois da reunião.",["up","on","in","over"],"up","Follow up means to continue or check later."],
+      ["B2","Business English","I’ll get back ___ you tomorrow.","Eu retorno para você amanhã.",["to","for","at","with"],"to","Get back to someone means respond later."],
+      ["B2","Business English","We are responsible ___ managing the campaign.","Somos responsáveis por gerenciar a campanha.",["for","of","to","with"],"for","Use responsible for + noun/verb-ing."],
+      ["B2","Business English","I’d like to align ___ you on the next steps.","Gostaria de alinhar com você os próximos passos.",["with","to","for","about"],"with","Align with someone is common in business."],
+      ["B2","Meetings","Can we go ___ the agenda before starting?","Podemos revisar a pauta antes de começar?",["over","up","on","in"],"over","Go over means review."],
+      ["B2","Meetings","Let me walk you ___ the proposal.","Deixe-me apresentar a proposta passo a passo.",["through","over","into","across"],"through","Walk someone through means explain step by step."],
+      ["B2","Marketing","This campaign is aimed ___ generating qualified leads.","Esta campanha visa gerar leads qualificados.",["at","to","for","in"],"at","Use aimed at + verb-ing."],
+      ["B2","Marketing","We should focus ___ mid-funnel campaigns.","Devemos focar em campanhas de meio de funil.",["on","in","at","to"],"on","Focus on is the standard collocation."],
+      ["B2","Sales","The salesperson needs to follow ___ with the lead quickly.","O vendedor precisa fazer follow-up com o lead rapidamente.",["up","in","on","to"],"up","Follow up with someone means contact them again."],
+      ["B2","Sales","The lead was handed ___ to the sales team.","O lead foi passado para o time de vendas.",["over","up","in","off"],"over","Hand over means transfer responsibility."],
+      ["C1","Business English","This decision is consistent ___ our global strategy.","Essa decisão é consistente com nossa estratégia global.",["with","to","for","at"],"with","Use consistent with."],
+      ["C1","Business English","We need to account ___ regional differences.","Precisamos considerar as diferenças regionais.",["for","to","with","in"],"for","Account for means consider or explain something."],
+      ["C1","Business English","The proposal is aligned ___ the company’s priorities.","A proposta está alinhada com as prioridades da empresa.",["with","to","on","for"],"with","Use aligned with."],
+      ["C1","Marketing","The content strategy should resonate ___ different markets.","A estratégia de conteúdo deve ressoar com diferentes mercados.",["with","to","for","at"],"with","Resonate with an audience/market."],
+      ["C1","Marketing","We need to differentiate ourselves ___ low-cost competitors.","Precisamos nos diferenciar dos concorrentes de baixo custo.",["from","of","with","against"],"from","Differentiate from is the standard structure."],
+      ["C1","Sales","This objection comes ___ often in negotiations.","Essa objeção aparece com frequência em negociações.",["up","out","over","across"],"up","Come up means appear or be mentioned."],
+      ["C1","Sales","The CRM should provide visibility ___ the full pipeline.","O CRM deve dar visibilidade sobre todo o pipeline.",["into","on","for","at"],"into","Visibility into means insight/access to information."],
+      ["C1","Meetings","Let’s circle ___ to this point later.","Vamos voltar a este ponto depois.",["back","up","over","down"],"back","Circle back means return to a topic later."]
+    ].map(q => ({level:q[0], category:q[1], sentence:q[2], translation:q[3], options:q[4], answer:q[5], explanation:q[6]}));
+
+    let deck = [];
+    let current = 0;
+    let score = 0;
+    let answered = false;
+    let history = [];
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function restartGame() {
+      const level = document.getElementById("level").value;
+      const category = document.getElementById("category").value;
+      const filtered = QUESTIONS.filter(q =>
+        (level === "All" || q.level === level) &&
+        (category === "All" || q.category === category)
+      );
+
+      deck = shuffle(filtered).slice(0, Math.min(10, filtered.length));
+      current = 0;
+      score = 0;
+      answered = false;
+      history = [];
+      document.getElementById("score").textContent = score;
+      document.getElementById("total").textContent = deck.length;
+      document.getElementById("summary").style.display = "none";
+      showQuestion();
+    }
+
+    function showQuestion() {
+      if (!deck.length) {
+        document.getElementById("sentence").textContent = "Nenhuma pergunta encontrada.";
+        document.getElementById("translation").textContent = "Troque os filtros e tente novamente.";
+        document.getElementById("options").innerHTML = "";
+        return;
+      }
+
+      answered = false;
+      const q = deck[current];
+
+      document.getElementById("pillLevel").textContent = q.level;
+      document.getElementById("pillCategory").textContent = q.category;
+      document.getElementById("counter").textContent = `Pergunta ${current + 1} de ${deck.length}`;
+      document.getElementById("sentence").textContent = q.sentence;
+      document.getElementById("translation").textContent = q.translation;
+      document.getElementById("feedback").innerHTML = "Escolha a opção correta.";
+      document.getElementById("bar").style.width = `${(current / deck.length) * 100}%`;
+      document.getElementById("nextBtn").textContent = current === deck.length - 1 ? "Finalizar" : "Próxima";
+
+      const options = document.getElementById("options");
+      options.innerHTML = "";
+
+      shuffle(q.options).forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(btn, opt);
+        options.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(button, selected) {
+      if (answered) return;
+      answered = true;
+      const q = deck[current];
+      const correct = selected === q.answer;
+
+      document.querySelectorAll(".option").forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === q.answer) btn.classList.add("correct");
+      });
+
+      if (correct) {
+        score++;
+        document.getElementById("score").textContent = score;
+        document.getElementById("feedback").innerHTML = `✅ <strong>Correct!</strong><br>${q.explanation}`;
+      } else {
+        button.classList.add("wrong");
+        document.getElementById("feedback").innerHTML = `❌ <strong>Not this one.</strong><br>A resposta correta é <strong>${q.answer}</strong>. ${q.explanation}`;
+      }
+
+      history.push({ sentence: q.sentence, selected, answer: q.answer, correct });
+    }
+
+    function nextQuestion() {
+      if (!answered) {
+        document.getElementById("feedback").innerHTML = "Responda antes de avançar.";
+        return;
+      }
+
+      if (current < deck.length - 1) {
+        current++;
+        showQuestion();
+      } else {
+        finishGame();
+      }
+    }
+
+    function finishGame() {
+      document.getElementById("bar").style.width = "100%";
+      document.getElementById("sentence").textContent = "Fim da rodada!";
+      document.getElementById("translation").textContent = `Você fez ${score} de ${deck.length}.`;
+      document.getElementById("options").innerHTML = "";
+      document.getElementById("feedback").innerHTML =
+        score >= 8 ? "🔥 Excelente. Nível muito forte." :
+        score >= 5 ? "👏 Bom resultado. Repita para consolidar." :
+        "💪 Boa tentativa. Refaça a rodada para fixar.";
+
+      const review = document.getElementById("review");
+      review.innerHTML = "";
+      history.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "reviewItem";
+        div.innerHTML = `<strong>${item.correct ? "✅" : "❌"} ${item.sentence}</strong><br>Sua resposta: ${item.selected} · Correta: ${item.answer}`;
+        review.appendChild(div);
+      });
+      document.getElementById("summary").style.display = "block";
+    }
+
+    restartGame();
+  </script>
+</body>
+</html>
